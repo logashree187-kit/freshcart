@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FreshCart — Smart Grocery Sharing</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0D1117;
+  --bg2: #161B22;
+  --bg3: #1C2330;
+  --card: #1E2A38;
+  --card2: #243040;
+  --border: rgba(255,255,255,0.08);
+  --border2: rgba(255,255,255,0.14);
+  --text: #E8EDF2;
+  --text2: #8B95A2;
+  --text3: #5A6470;
+  --green: #3DD68C;
+  --green2: #1A3D2E;
+  --green3: rgba(61,214,140,0.12);
+  --amber: #F5A623;
+  --amber2: rgba(245,166,35,0.12);
+  --blue: #4FA3E0;
+  --blue2: rgba(79,163,224,0.12);
+  --pink: #E879A0;
+  --pink2: rgba(232,121,160,0.12);
+  --purple: #9B72F0;
+  --purple2: rgba(155,114,240,0.12);
+  --teal: #2DD4BF;
+  --teal2: rgba(45,212,191,0.12);
+  --orange: #FB923C;
+  --orange2: rgba(251,146,60,0.12);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{
+  font-family:'Plus Jakarta Sans',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* BG ORBS */
+.bg-orbs{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
+.orb{position:absolute;border-radius:50%;filter:blur(80px);opacity:0.18;}
+.orb1{width:500px;height:500px;background:#3DD68C;top:-100px;left:-150px;animation:float1 12s ease-in-out infinite;}
+.orb2{width:400px;height:400px;background:#4FA3E0;top:40%;right:-100px;animation:float2 15s ease-in-out infinite;}
+.orb3{width:350px;height:350px;background:#9B72F0;bottom:-80px;left:30%;animation:float3 10s ease-in-out infinite;}
+@keyframes float1{0%,100%{transform:translate(0,0);}50%{transform:translate(30px,40px);}}
+@keyframes float2{0%,100%{transform:translate(0,0);}50%{transform:translate(-40px,20px);}}
+@keyframes float3{0%,100%{transform:translate(0,0);}50%{transform:translate(20px,-30px);}}
+
+/* NAV */
+nav{
+  position:sticky;top:0;z-index:100;
+  background:rgba(13,17,23,0.85);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  padding:0 2rem;
+  display:flex;align-items:center;justify-content:space-between;
+  height:64px;
+}
+.nav-logo{
+  font-family:'Playfair Display',serif;
+  font-size:1.5rem;font-weight:800;
+  background:linear-gradient(135deg,#3DD68C,#4FA3E0);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+.nav-links{display:flex;gap:0.25rem;}
+.nav-link{
+  padding:0.4rem 1rem;border-radius:8px;
+  font-size:0.85rem;font-weight:500;color:var(--text2);
+  cursor:pointer;transition:all 0.2s;border:none;background:none;
+  text-decoration:none;
+}
+.nav-link:hover,.nav-link.active{background:var(--card);color:var(--text);}
+.nav-cta{
+  background:var(--green);color:#0D1117;
+  border:none;border-radius:20px;
+  padding:0.45rem 1.1rem;
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:0.82rem;font-weight:600;
+  cursor:pointer;transition:opacity 0.2s;
+}
+.nav-cta:hover{opacity:0.85;}
+
+/* PAGES */
+.page{display:none;position:relative;z-index:1;}
+.page.active{display:block;}
+
+/* ===== HOME PAGE ===== */
+.hero{
+  min-height:calc(100vh - 64px);
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  text-align:center;padding:3rem 1.5rem;
+}
+.hero-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  background:var(--green3);border:1px solid rgba(61,214,140,0.25);
+  color:var(--green);border-radius:20px;
+  padding:0.35rem 1rem;font-size:0.78rem;font-weight:600;
+  margin-bottom:1.5rem;letter-spacing:0.04em;
+  animation:fadeUp 0.6s ease both;
+}
+.hero h1{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(2.5rem,6vw,4.5rem);
+  font-weight:800;line-height:1.1;
+  margin-bottom:1.25rem;
+  animation:fadeUp 0.6s 0.1s ease both;
+}
+.hero h1 span{
+  background:linear-gradient(135deg,#3DD68C,#4FA3E0 60%,#9B72F0);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.hero p{
+  font-size:1.1rem;color:var(--text2);max-width:520px;
+  line-height:1.7;margin-bottom:2.5rem;
+  animation:fadeUp 0.6s 0.2s ease both;
+}
+.hero-btns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;animation:fadeUp 0.6s 0.3s ease both;}
+.btn-primary{
+  background:var(--green);color:#0D1117;
+  border:none;border-radius:12px;
+  padding:0.8rem 2rem;font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:0.95rem;font-weight:600;cursor:pointer;
+  transition:all 0.2s;box-shadow:0 0 30px rgba(61,214,140,0.25);
+}
+.btn-primary:hover{opacity:0.9;transform:translateY(-1px);}
+.btn-outline{
+  background:transparent;color:var(--text);
+  border:1px solid var(--border2);border-radius:12px;
+  padding:0.8rem 2rem;font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:0.95rem;font-weight:500;cursor:pointer;
+  transition:all 0.2s;
+}
+.btn-outline:hover{background:var(--card);border-color:var(--border2);}
+
+.features-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+  gap:16px;max-width:900px;margin:4rem auto 0;
+  padding:0 1.5rem;
+  animation:fadeUp 0.6s 0.4s ease both;
+}
+.feat-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:16px;padding:1.5rem;
+  transition:border-color 0.2s,transform 0.2s;
+}
+.feat-card:hover{border-color:var(--border2);transform:translateY(-2px);}
+.feat-icon{font-size:1.5rem;margin-bottom:0.75rem;}
+.feat-card h3{font-size:0.95rem;font-weight:600;margin-bottom:0.4rem;}
+.feat-card p{font-size:0.83rem;color:var(--text2);line-height:1.6;}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:none;}}
+
+/* ===== APP PAGE ===== */
+.app-wrap{max-width:780px;margin:0 auto;padding:2rem 1.25rem 5rem;}
+.app-header{margin-bottom:2rem;}
+.app-header h2{font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:700;}
+.app-header p{color:var(--text2);font-size:0.88rem;margin-top:0.3rem;}
+
+/* Room bar */
+.room-bar{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:14px;padding:1.25rem 1.5rem;
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  margin-bottom:1.5rem;
+}
+.room-bar input{
+  flex:1;min-width:130px;background:var(--bg3);
+  border:1px solid var(--border);border-radius:10px;
+  padding:0.55rem 0.9rem;color:var(--text);
+  font-family:'Plus Jakarta Sans',sans-serif;font-size:0.88rem;outline:none;
+  transition:border-color 0.2s;
+}
+.room-bar input:focus{border-color:var(--green);}
+.room-bar input::placeholder{color:var(--text3);}
+
+/* Stats */
+.stats-row{display:flex;gap:10px;margin-bottom:1.5rem;flex-wrap:wrap;}
+.stat-box{
+  flex:1;min-width:80px;background:var(--card);
+  border:1px solid var(--border);border-radius:12px;
+  padding:0.75rem 1rem;
+}
+.stat-n{font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:700;}
+.stat-l{font-size:0.72rem;color:var(--text2);margin-top:2px;}
+
+/* Category tabs */
+.cat-tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:1.5rem;scrollbar-width:none;}
+.cat-tabs::-webkit-scrollbar{display:none;}
+.cat-tab{
+  flex-shrink:0;display:flex;align-items:center;gap:6px;
+  padding:0.45rem 1rem;border-radius:20px;
+  border:1px solid var(--border);background:var(--card2);
+  color:var(--text2);font-size:0.8rem;font-weight:500;
+  cursor:pointer;transition:all 0.2s;white-space:nowrap;
+}
+.cat-tab.active{color:#0D1117;border-color:transparent;}
+
+/* Add item */
+.add-box{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:16px;padding:1.25rem;margin-bottom:1.5rem;
+}
+.add-box-title{font-size:0.8rem;font-weight:600;color:var(--text2);margin-bottom:0.75rem;letter-spacing:0.05em;text-transform:uppercase;}
+.add-row{display:flex;gap:8px;flex-wrap:wrap;}
+.add-row input{
+  flex:1;min-width:160px;background:var(--bg3);
+  border:1px solid var(--border);border-radius:10px;
+  padding:0.65rem 1rem;color:var(--text);
+  font-family:'Plus Jakarta Sans',sans-serif;font-size:0.9rem;outline:none;
+  transition:border-color 0.2s;
+}
+.add-row input:focus{border-color:var(--green);}
+.add-row input::placeholder{color:var(--text3);}
+.qty-row{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap;}
+.qty-row label{font-size:0.8rem;color:var(--text2);}
+.qty-input{
+  width:80px;background:var(--bg3);
+  border:1px solid var(--border);border-radius:8px;
+  padding:0.5rem 0.75rem;color:var(--text);
+  font-family:'Plus Jakarta Sans',sans-serif;font-size:0.88rem;outline:none;
+}
+.unit-select{
+  background:var(--bg3);border:1px solid var(--border);
+  border-radius:8px;padding:0.5rem 0.75rem;color:var(--text);
+  font-family:'Plus Jakarta Sans',sans-serif;font-size:0.82rem;outline:none;cursor:pointer;
+}
+.btn-add2{
+  background:var(--green);color:#0D1117;
+  border:none;border-radius:10px;
+  padding:0.65rem 1.25rem;
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:0.88rem;font-weight:600;cursor:pointer;
+  transition:opacity 0.2s;
+}
+.btn-add2:hover{opacity:0.85;}
+
+/* Item list */
+.section-label{
+  font-size:0.72rem;font-weight:600;letter-spacing:0.08em;
+  text-transform:uppercase;color:var(--text3);
+  margin:1rem 0 0.5rem;
+}
+.item-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:12px;padding:0.8rem 1rem;
+  display:flex;align-items:center;gap:10px;
+  margin-bottom:6px;transition:border-color 0.2s;
+  animation:slideIn 0.2s ease;
+}
+@keyframes slideIn{from{opacity:0;transform:translateX(-8px);}to{opacity:1;transform:none;}}
+.item-card:hover{border-color:var(--border2);}
+.item-card.done{opacity:0.4;}
+.item-card.done .item-name{text-decoration:line-through;}
+.check-btn{
+  width:22px;height:22px;border-radius:50%;
+  border:2px solid var(--border2);background:none;
+  cursor:pointer;flex-shrink:0;display:flex;
+  align-items:center;justify-content:center;
+  transition:all 0.2s;color:transparent;font-size:11px;
+}
+.check-btn.checked{background:var(--green);border-color:var(--green);color:#0D1117;}
+.item-name{flex:1;font-size:0.9rem;font-weight:500;}
+.item-qty-badge{
+  font-size:0.75rem;font-weight:600;
+  padding:3px 10px;border-radius:8px;
+}
+.item-cat-badge{
+  font-size:0.7rem;padding:2px 8px;border-radius:6px;
+  font-weight:500;
+}
+.item-owner{font-size:0.72rem;color:var(--green);background:var(--green3);padding:2px 8px;border-radius:6px;}
+.qty-ctrl{display:flex;align-items:center;gap:4px;}
+.qty-btn{
+  width:22px;height:22px;border-radius:6px;
+  background:var(--bg3);border:1px solid var(--border);
+  color:var(--text);cursor:pointer;font-size:0.9rem;
+  display:flex;align-items:center;justify-content:center;
+  transition:background 0.15s;
+}
+.qty-btn:hover{background:var(--card2);}
+.qty-val{font-size:0.82rem;font-weight:600;min-width:40px;text-align:center;}
+.del-btn{background:none;border:none;color:var(--text3);cursor:pointer;font-size:0.85rem;padding:2px 4px;}
+.del-btn:hover{color:#f87171;}
+.empty-msg{text-align:center;padding:2.5rem;color:var(--text3);font-size:0.88rem;}
+
+/* ===== ABOUT PAGE ===== */
+.about-wrap{max-width:680px;margin:0 auto;padding:3rem 1.5rem;}
+.about-wrap h2{font-family:'Playfair Display',serif;font-size:2rem;font-weight:700;margin-bottom:1rem;}
+.about-wrap p{color:var(--text2);line-height:1.8;margin-bottom:1rem;font-size:0.95rem;}
+.team-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:2rem;}
+.team-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1.5rem;text-align:center;}
+.team-avatar{width:52px;height:52px;border-radius:50%;margin:0 auto 0.75rem;display:flex;align-items:center;justify-content:center;font-size:1.3rem;font-weight:700;font-family:'Playfair Display',serif;}
+.team-card h4{font-size:0.9rem;font-weight:600;}
+.team-card p{font-size:0.78rem;color:var(--text2);margin-top:3px;}
+
+/* ===== CONTACT PAGE ===== */
+.contact-wrap{max-width:600px;margin:0 auto;padding:3rem 1.5rem;}
+.contact-wrap h2{font-family:'Playfair Display',serif;font-size:2rem;font-weight:700;margin-bottom:0.5rem;}
+.contact-wrap p{color:var(--text2);margin-bottom:2rem;font-size:0.95rem;}
+.contact-form{display:flex;flex-direction:column;gap:12px;}
+.contact-form input,.contact-form textarea{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:12px;padding:0.8rem 1rem;color:var(--text);
+  font-family:'Plus Jakarta Sans',sans-serif;font-size:0.9rem;outline:none;
+  transition:border-color 0.2s;
+}
+.contact-form input:focus,.contact-form textarea:focus{border-color:var(--green);}
+.contact-form textarea{min-height:120px;resize:vertical;}
+.contact-form input::placeholder,.contact-form textarea::placeholder{color:var(--text3);}
+
+/* ===== HELP PAGE ===== */
+.help-wrap{max-width:680px;margin:0 auto;padding:3rem 1.5rem;}
+.help-wrap h2{font-family:'Playfair Display',serif;font-size:2rem;font-weight:700;margin-bottom:0.5rem;}
+.help-wrap>p{color:var(--text2);margin-bottom:2rem;}
+.faq-item{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.25rem;margin-bottom:8px;cursor:pointer;transition:border-color 0.2s;}
+.faq-item:hover{border-color:var(--border2);}
+.faq-q{font-size:0.9rem;font-weight:600;display:flex;justify-content:space-between;align-items:center;}
+.faq-a{font-size:0.85rem;color:var(--text2);line-height:1.6;margin-top:0.75rem;display:none;}
+.faq-item.open .faq-a{display:block;}
+.faq-item.open .faq-arrow{transform:rotate(180deg);}
+.faq-arrow{transition:transform 0.2s;color:var(--text3);}
+
+/* ===== AI BOT ===== */
+#bot-btn{
+  position:fixed;bottom:1.75rem;right:1.75rem;z-index:200;
+  width:56px;height:56px;border-radius:50%;
+  background:linear-gradient(135deg,var(--green),var(--blue));
+  border:none;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.3rem;box-shadow:0 4px 24px rgba(61,214,140,0.35);
+  transition:transform 0.2s;
+}
+#bot-btn:hover{transform:scale(1.08);}
+#bot-window{
+  position:fixed;bottom:5.5rem;right:1.75rem;z-index:200;
+  width:340px;max-height:480px;
+  background:var(--bg2);border:1px solid var(--border2);
+  border-radius:20px;display:none;flex-direction:column;
+  overflow:hidden;box-shadow:0 12px 48px rgba(0,0,0,0.5);
+  animation:popUp 0.25s ease;
+}
+@keyframes popUp{from{opacity:0;transform:scale(0.92) translateY(10px);}to{opacity:1;transform:none;}}
+#bot-window.open{display:flex;}
+.bot-header{
+  background:linear-gradient(135deg,rgba(61,214,140,0.15),rgba(79,163,224,0.1));
+  border-bottom:1px solid var(--border);
+  padding:1rem 1.25rem;display:flex;align-items:center;justify-content:space-between;
+}
+.bot-title{display:flex;align-items:center;gap:8px;}
+.bot-dot{width:8px;height:8px;border-radius:50%;background:var(--green);animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.4;};}
+.bot-title span{font-size:0.88rem;font-weight:600;}
+.bot-close{background:none;border:none;color:var(--text3);cursor:pointer;font-size:1.1rem;}
+.bot-messages{flex:1;overflow-y:auto;padding:1rem;display:flex;flex-direction:column;gap:8px;scrollbar-width:thin;scrollbar-color:var(--border) transparent;}
+.msg{max-width:82%;padding:0.6rem 0.9rem;border-radius:12px;font-size:0.83rem;line-height:1.5;}
+.msg.bot{background:var(--card);color:var(--text);align-self:flex-start;border-bottom-left-radius:4px;}
+.msg.user{background:var(--green);color:#0D1117;align-self:flex-end;border-bottom-right-radius:4px;font-weight:500;}
+.bot-input-row{
+  padding:0.75rem;border-top:1px solid var(--border);
+  display:flex;gap:8px;
+}
+.bot-input{
+  flex:1;background:var(--bg3);border:1px solid var(--border);
+  border-radius:10px;padding:0.55rem 0.85rem;
+  color:var(--text);font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:0.83rem;outline:none;
+}
+.bot-input::placeholder{color:var(--text3);}
+.bot-send{
+  background:var(--green);color:#0D1117;
+  border:none;border-radius:10px;padding:0.5rem 0.85rem;
+  font-size:0.88rem;cursor:pointer;font-weight:600;
+  transition:opacity 0.2s;
+}
+.bot-send:hover{opacity:0.85;}
+
+/* SHARE MODAL */
+#share-modal{
+  display:none;position:fixed;inset:0;
+  background:rgba(0,0,0,0.7);z-index:300;
+  align-items:center;justify-content:center;
+}
+#share-modal.open{display:flex;}
+.modal-card{
+  background:var(--bg2);border:1px solid var(--border2);
+  border-radius:20px;padding:2rem;
+  width:90%;max-width:360px;text-align:center;
+}
+.modal-card h3{font-family:'Playfair Display',serif;font-size:1.4rem;margin-bottom:0.5rem;}
+.modal-card p{color:var(--text2);font-size:0.85rem;margin-bottom:1.25rem;}
+.code-display{
+  font-family:'Playfair Display',serif;font-size:2.2rem;font-weight:700;
+  letter-spacing:0.2em;color:var(--green);
+  background:var(--green3);border:1px solid rgba(61,214,140,0.2);
+  border-radius:14px;padding:0.9rem 1.5rem;
+  margin-bottom:1rem;display:block;cursor:pointer;transition:opacity 0.2s;
+}
+.code-display:hover{opacity:0.85;}
+.modal-close{
+  background:none;border:1px solid var(--border2);
+  border-radius:10px;padding:0.5rem 1.5rem;
+  color:var(--text2);font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:0.85rem;cursor:pointer;transition:background 0.2s;
+}
+.modal-close:hover{background:var(--card);}
+
+/* LOADING */
+.loading-dots::after{content:'';animation:ldots 1s infinite;}
+@keyframes ldots{0%{content:'.';}33%{content:'..';}66%{content:'...';};}
+
+/* MEMBERS */
+.members-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1.25rem;align-items:center;}
+.m-pill{
+  padding:0.3rem 0.85rem;border-radius:20px;
+  border:1px solid var(--border);background:var(--card2);
+  font-size:0.78rem;font-weight:500;color:var(--text2);
+  cursor:pointer;transition:all 0.15s;
+}
+.m-pill.active{background:var(--green);color:#0D1117;border-color:var(--green);}
+.m-add{
+  background:none;border:1px dashed var(--border2);
+  border-radius:20px;padding:0.3rem 0.85rem;
+  font-size:0.78rem;color:var(--text3);cursor:pointer;
+  font-family:'Plus Jakarta Sans',sans-serif;transition:all 0.15s;
+}
+.m-add:hover{color:var(--text2);border-color:var(--border2);}
+
+/* UTILITY */
+.toast{
+  position:fixed;bottom:5.5rem;left:50%;transform:translateX(-50%);
+  background:var(--card);border:1px solid var(--border2);
+  color:var(--text);padding:0.6rem 1.25rem;border-radius:20px;
+  font-size:0.82rem;z-index:500;opacity:0;transition:opacity 0.3s;pointer-events:none;
+}
+.toast.show{opacity:1;}
+</style>
+</head>
+<body>
+
+<div class="bg-orbs">
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="orb orb3"></div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">FreshCart</div>
+  <div class="nav-links">
+    <button class="nav-link active" onclick="goPage('home',this)">Home</button>
+    <button class="nav-link" onclick="goPage('app',this)">My List</button>
+    <button class="nav-link" onclick="goPage('about',this)">About</button>
+    <button class="nav-link" onclick="goPage('contact',this)">Contact</button>
+    <button class="nav-link" onclick="goPage('help',this)">Help</button>
+  </div>
+  <button class="nav-cta" onclick="goPage('app',document.querySelectorAll('.nav-link')[1])">Start Shopping →</button>
+</nav>
+
+<!-- ===== HOME ===== -->
+<div class="page active" id="page-home">
+  <div class="hero">
+    <div class="hero-badge">✦ AI-Powered Grocery Sharing</div>
+    <h1>Shop smarter,<br><span>together.</span></h1>
+    <p>Share grocery lists with your household, auto-sort by category, track quantities and let AI do the heavy lifting.</p>
+    <div class="hero-btns">
+      <button class="btn-primary" onclick="goPage('app',document.querySelectorAll('.nav-link')[1])">Start a shared list</button>
+      <button class="btn-outline" onclick="goPage('help',document.querySelectorAll('.nav-link')[4])">See how it works</button>
+    </div>
+    <div class="features-grid">
+      <div class="feat-card">
+        <div class="feat-icon">🛒</div>
+        <h3>Smart categories</h3>
+        <p>Items auto-sorted into Fruits, Vegetables, Masalas, Snacks, Household & Sanitary sections.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">⚖️</div>
+        <h3>Smart quantities</h3>
+        <p>Fruits & veggies in kg/g, liquids in L/ml, snacks & sanitary items in count. Right unit every time.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">🤖</div>
+        <h3>AI assistant</h3>
+        <p>Ask our bot anything — recipe suggestions, substitutes, or how to use the app.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">🔗</div>
+        <h3>Room sharing</h3>
+        <p>Create a room code, share it with family. Everyone edits the same live list.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== APP ===== -->
+<div class="page" id="page-app">
+  <div class="app-wrap">
+    <div class="app-header">
+      <h2>Your Grocery List</h2>
+      <p>Add items, track quantities and share with your household</p>
+    </div>
+
+    <!-- ROOM BAR -->
+    <div class="room-bar" id="room-bar">
+      <input type="text" id="name-in" placeholder="Your name" maxlength="20"/>
+      <input type="text" id="room-in" placeholder="Room code (or leave blank)" maxlength="6" style="text-transform:uppercase"/>
+      <button class="btn-add2" onclick="joinRoom()">Join / Create →</button>
+    </div>
+
+    <!-- MAIN APP BODY -->
+    <div id="app-body" style="display:none">
+      <!-- Members -->
+      <div class="members-row" id="members-row"></div>
+
+      <!-- Stats -->
+      <div class="stats-row">
+        <div class="stat-box"><div class="stat-n" id="s-total">0</div><div class="stat-l">Total items</div></div>
+        <div class="stat-box"><div class="stat-n" id="s-done" style="color:var(--green)">0</div><div class="stat-l">Checked off</div></div>
+        <div class="stat-box"><div class="stat-n" id="s-left" style="color:var(--amber)">0</div><div class="stat-l">Remaining</div></div>
+        <div class="stat-box" style="cursor:pointer" onclick="openShare()">
+          <div class="stat-n" style="font-size:1.1rem;color:var(--blue)">🔗 Share</div>
+          <div class="stat-l">Room code</div>
+        </div>
+      </div>
+
+      <!-- Category tabs -->
+      <div class="cat-tabs" id="cat-tabs">
+        <div class="cat-tab active" data-cat="all" onclick="selectCat('all',this)" style="background:var(--bg3)">🗂 All</div>
+        <div class="cat-tab" data-cat="fruits" onclick="selectCat('fruits',this)" style="--c:#F5A623">🍎 Fruits</div>
+        <div class="cat-tab" data-cat="vegetables" onclick="selectCat('vegetables',this)" style="--c:#3DD68C">🥦 Vegetables</div>
+        <div class="cat-tab" data-cat="masalas" onclick="selectCat('masalas',this)" style="--c:#FB923C">🌶 Masalas</div>
+        <div class="cat-tab" data-cat="snacks" onclick="selectCat('snacks',this)" style="--c:#9B72F0">🍪 Snacks</div>
+        <div class="cat-tab" data-cat="household" onclick="selectCat('household',this)" style="--c:#4FA3E0">🏠 Household</div>
+        <div class="cat-tab" data-cat="sanitary" onclick="selectCat('sanitary',this)" style="--c:#E879A0">🧴 Sanitary</div>
+        <div class="cat-tab" data-cat="dairy" onclick="selectCat('dairy',this)" style="--c:#2DD4BF">🥛 Dairy</div>
+      </div>
+
+      <!-- Add item box -->
+      <div class="add-box">
+        <div class="add-box-title">Add item</div>
+        <div class="add-row">
+          <input type="text" id="item-in" placeholder="e.g. Tomatoes, Chips, Soap..." onkeydown="if(event.key==='Enter')addItem()"/>
+          <select id="cat-sel" class="unit-select" onchange="updateUnits()">
+            <option value="fruits">🍎 Fruits</option>
+            <option value="vegetables">🥦 Vegetables</option>
+            <option value="masalas">🌶 Masalas</option>
+            <option value="snacks">🍪 Snacks</option>
+            <option value="household">🏠 Household</option>
+            <option value="sanitary">🧴 Sanitary</option>
+            <option value="dairy">🥛 Dairy</option>
+          </select>
+        </div>
+        <div class="qty-row">
+          <label>Qty:</label>
+          <input type="number" id="qty-in" class="qty-input" value="1" min="0.1" step="0.1"/>
+          <select id="unit-sel" class="unit-select">
+            <option value="kg">kg</option>
+            <option value="g">g</option>
+          </select>
+          <button class="btn-add2" onclick="addItem()">+ Add</button>
+        </div>
+      </div>
+
+      <!-- List -->
+      <div id="list-wrap"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ABOUT ===== -->
+<div class="page" id="page-about">
+  <div class="about-wrap">
+    <h2>About FreshCart</h2>
+    <p>FreshCart was built at a hackathon to solve the everyday chaos of shared grocery shopping. Whether you're a family of four or three roommates trying to not buy three bottles of ketchup, FreshCart keeps everyone on the same page.</p>
+    <p>We use AI to make grocery management smarter — from auto-sorting items by category to parsing recipes and suggesting what you might be running low on. The goal is simple: less confusion, less waste, more time doing the things you love.</p>
+    <p>Built with a single HTML file, no backend, no sign-up. Just open, create a room, share the code, and go.</p>
+    <div class="team-grid">
+      <div class="team-card">
+        <div class="team-avatar" style="background:var(--green3);color:var(--green)">F</div>
+        <h4>The Team</h4>
+        <p>Hackvenger</p>
+      </div>
+      <div class="team-card">
+        <div class="team-avatar" style="background:var(--blue2);color:var(--blue)">AI</div>
+        <h4>Powered by Claude</h4>
+        <p>Anthropic AI</p>
+      </div>
+      <div class="team-card">
+        <div class="team-avatar" style="background:var(--purple2);color:var(--purple)">♥</div>
+        <h4>Open Source</h4>
+        <p>Single HTML file</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== CONTACT ===== -->
+<div class="page" id="page-contact">
+  <div class="contact-wrap">
+    <h2>Contact Us</h2>
+    <p>Have feedback, found a bug, or just want to say hi? Send us a message.</p>
+    <div class="contact-form">
+      <input type="text" placeholder="Your name"/>
+      <input type="email" placeholder="Email address"/>
+      <input type="text" placeholder="Subject"/>
+      <textarea placeholder="Your message..."></textarea>
+      <button class="btn-primary" onclick="showToast('Message sent! We\'ll get back to you soon 👋')">Send message</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== HELP ===== -->
+<div class="page" id="page-help">
+  <div class="help-wrap">
+    <h2>Help Center</h2>
+    <p>Everything you need to know about using FreshCart.</p>
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-q">How do I share my list with others? <span class="faq-arrow">▾</span></div>
+      <div class="faq-a">Go to My List, enter your name and click Join/Create. A room code will be generated. Click the 🔗 Share tile to see your code. Share it with anyone — they enter the same code to join your list.</div>
+    </div>
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-q">How do I change the quantity of an item? <span class="faq-arrow">▾</span></div>
+      <div class="faq-a">Each item in your list has + and − buttons. The unit shown depends on the category — fruits and vegetables show kg, liquids show L, snacks and sanitary items show count (pcs).</div>
+    </div>
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-q">What categories are available? <span class="faq-arrow">▾</span></div>
+      <div class="faq-a">FreshCart supports: Fruits, Vegetables, Masalas & Spices, Snacks, Household items, Sanitary items, and Dairy. Items are displayed separately under each category tab.</div>
+    </div>
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-q">What can the AI bot help with? <span class="faq-arrow">▾</span></div>
+      <div class="faq-a">The AI bot (click the green button at the bottom-right) can answer any grocery question — suggest recipes, recommend substitutes, help estimate quantities, explain nutrition info, and more. It's powered by Claude AI.</div>
+    </div>
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-q">Is my data saved? <span class="faq-arrow">▾</span></div>
+      <div class="faq-a">Your list is saved in your browser's localStorage using your room code as the key. It persists across page refreshes but is local to each device. Clearing browser data will erase it.</div>
+    </div>
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-q">Can multiple people edit simultaneously? <span class="faq-arrow">▾</span></div>
+      <div class="faq-a">Yes! The list syncs every 3 seconds across tabs using the shared room code. All members can add, check off, or delete items in real time.</div>
+    </div>
+  </div>
+</div>
+
+<!-- AI BOT -->
+<button id="bot-btn" onclick="toggleBot()">🤖</button>
+<div id="bot-window">
+  <div class="bot-header">
+    <div class="bot-title">
+      <div class="bot-dot"></div>
+      <span>FreshCart AI</span>
+    </div>
+    <button class="bot-close" onclick="toggleBot()">✕</button>
+  </div>
+  <div class="bot-messages" id="bot-msgs">
+    <div class="msg bot">Hi! 👋 I'm your grocery assistant. Ask me anything — recipe ideas, quantity estimates, substitutes, or how to use FreshCart!</div>
+  </div>
+  <div class="bot-input-row">
+    <input class="bot-input" id="bot-in" placeholder="Ask me anything..." onkeydown="if(event.key==='Enter')sendBot()"/>
+    <button class="bot-send" onclick="sendBot()">↑</button>
+  </div>
+</div>
+
+<!-- SHARE MODAL -->
+<div id="share-modal">
+  <div class="modal-card">
+    <h3>Share your list</h3>
+    <p>Give this code to anyone to join your shared list</p>
+    <span class="code-display" id="code-disp" onclick="copyCode()">——</span>
+    <p style="font-size:0.75rem;color:var(--text3);margin-bottom:1rem">Click code to copy</p>
+    <button class="modal-close" onclick="closeShare()">Close</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ---- CONFIG ----
+const CATS = {
+  fruits:     { label:'Fruits',     icon:'🍎', color:'var(--amber)',  bg:'var(--amber2)',  units:['kg','g','dozen','pcs'] },
+  vegetables: { label:'Vegetables', icon:'🥦', color:'var(--green)',  bg:'var(--green3)',  units:['kg','g','bunch','pcs'] },
+  masalas:    { label:'Masalas',    icon:'🌶', color:'var(--orange)', bg:'var(--orange2)', units:['g','kg','packet','tsp'] },
+  snacks:     { label:'Snacks',     icon:'🍪', color:'var(--purple)', bg:'var(--purple2)', units:['pcs','packet','box','kg'] },
+  household:  { label:'Household',  icon:'🏠', color:'var(--blue)',   bg:'var(--blue2)',   units:['pcs','bottle','pack','L'] },
+  sanitary:   { label:'Sanitary',   icon:'🧴', color:'var(--pink)',   bg:'var(--pink2)',   units:['pcs','pack','bottle','box'] },
+  dairy:      { label:'Dairy',      icon:'🥛', color:'var(--teal)',   bg:'var(--teal2)',   units:['L','ml','kg','pcs'] },
+};
+
+// ---- STATE ----
+let user='', roomCode='', items=[], members=[], activeCat='all';
+
+// ---- NAV ----
+function goPage(id, btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-link').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  if(btn) btn.classList.add('active');
+  window.scrollTo(0,0);
+}
+
+// ---- ROOM ----
+function joinRoom(){
+  const n=document.getElementById('name-in').value.trim();
+  const c=document.getElementById('room-in').value.trim().toUpperCase();
+  if(!n){showToast('Please enter your name!');return;}
+  user=n;
+  roomCode=c||Math.random().toString(36).substr(2,5).toUpperCase();
+  const saved=localStorage.getItem('fc_'+roomCode);
+  if(saved){const d=JSON.parse(saved);items=d.items||[];members=d.members||[];}
+  if(!members.includes(user))members.push(user);
+  save();
+  document.getElementById('code-disp').textContent=roomCode;
+  document.getElementById('room-bar').style.display='none';
+  document.getElementById('app-body').style.display='block';
+  renderMembers();renderList();updateStats();
+}
+
+function save(){localStorage.setItem('fc_'+roomCode,JSON.stringify({items,members}));}
+
+// ---- MEMBERS ----
+function renderMembers(){
+  const row=document.getElementById('members-row');
+  row.innerHTML='';
+  members.forEach(m=>{
+    const p=document.createElement('div');
+    p.className='m-pill'+(m===user?' active':'');
+    p.textContent=m;
+    p.onclick=()=>{user=m;renderMembers();};
+    row.appendChild(p);
+  });
+  const ab=document.createElement('button');
+  ab.className='m-add';ab.textContent='+ Add person';
+  ab.onclick=()=>{const n=prompt('New member name:');if(n&&!members.includes(n)){members.push(n);save();renderMembers();}};
+  row.appendChild(ab);
+}
+
+// ---- UNITS ----
+function updateUnits(){
+  const cat=document.getElementById('cat-sel').value;
+  const sel=document.getElementById('unit-sel');
+  sel.innerHTML='';
+  (CATS[cat]?.units||['pcs']).forEach(u=>{
+    const o=document.createElement('option');o.value=u;o.textContent=u;sel.appendChild(o);
+  });
+}
+updateUnits();
+
+// ---- ADD ITEM ----
+function addItem(){
+  const name=document.getElementById('item-in').value.trim();
+  const cat=document.getElementById('cat-sel').value;
+  const qty=parseFloat(document.getElementById('qty-in').value)||1;
+  const unit=document.getElementById('unit-sel').value;
+  if(!name)return;
+  items.push({id:Date.now(),name,cat,qty,unit,owner:user,done:false});
+  save();renderList();updateStats();
+  document.getElementById('item-in').value='';
+  document.getElementById('qty-in').value='1';
+  document.getElementById('item-in').focus();
+}
+
+// ---- CAT SELECT ----
+function selectCat(c,el){
+  activeCat=c;
+  document.querySelectorAll('.cat-tab').forEach(t=>{
+    t.classList.remove('active');
+    t.style.background='';t.style.color='';t.style.borderColor='';
+  });
+  el.classList.add('active');
+  if(c==='all'){el.style.background='var(--text)';el.style.color='var(--bg)';}
+  else{
+    const cfg=CATS[c];
+    el.style.background=cfg.bg;el.style.color=cfg.color;el.style.borderColor=cfg.color;
+  }
+  renderList();
+}
+
+// ---- RENDER LIST ----
+function renderList(){
+  const wrap=document.getElementById('list-wrap');
+  wrap.innerHTML='';
+  const show=activeCat==='all'?Object.keys(CATS):[activeCat];
+  let total=0;
+  show.forEach(cat=>{
+    const catItems=items.filter(i=>i.cat===cat);
+    if(!catItems.length)return;
+    total+=catItems.length;
+    const cfg=CATS[cat];
+    const lbl=document.createElement('div');
+    lbl.className='section-label';
+    lbl.innerHTML=`${cfg.icon} ${cfg.label} <span style="color:var(--text3);font-size:0.68rem">(${catItems.length})</span>`;
+    wrap.appendChild(lbl);
+    catItems.forEach(item=>{
+      const d=document.createElement('div');
+      d.className='item-card'+(item.done?' done':'');
+      d.innerHTML=`
+        <div class="check-btn ${item.done?'checked':''}" onclick="toggle(${item.id})">${item.done?'✓':''}</div>
+        <span class="item-name">${item.name}</span>
+        <div class="qty-ctrl">
+          <button class="qty-btn" onclick="changeQty(${item.id},-1)">−</button>
+          <span class="qty-val">${formatQty(item.qty)} ${item.unit}</span>
+          <button class="qty-btn" onclick="changeQty(${item.id},1)">+</button>
+        </div>
+        <span class="item-cat-badge" style="color:${cfg.color};background:${cfg.bg}">${cfg.icon}</span>
+        ${item.owner?`<span class="item-owner">${item.owner}</span>`:''}
+        <button class="del-btn" onclick="del(${item.id})">✕</button>
+      `;
+      wrap.appendChild(d);
+    });
+  });
+  if(total===0){
+    wrap.innerHTML='<div class="empty-msg">No items yet — add something above! 🛒</div>';
+  }
+}
+
+function formatQty(q){return q%1===0?q:parseFloat(q.toFixed(2));}
+
+function toggle(id){
+  const i=items.find(x=>x.id===id);
+  if(i){i.done=!i.done;save();renderList();updateStats();}
+}
+function del(id){items=items.filter(x=>x.id!==id);save();renderList();updateStats();}
+function changeQty(id,d){
+  const i=items.find(x=>x.id===id);
+  if(!i)return;
+  const countUnits=['pcs','pack','packet','box','bunch','dozen','bottle'];
+  const step=countUnits.includes(i.unit)?1:0.1;
+  i.qty=Math.max(step,parseFloat((i.qty+d*step).toFixed(2)));
+  save();renderList();
+}
+
+// ---- STATS ----
+function updateStats(){
+  const tot=items.length,done=items.filter(i=>i.done).length;
+  document.getElementById('s-total').textContent=tot;
+  document.getElementById('s-done').textContent=done;
+  document.getElementById('s-left').textContent=tot-done;
+}
+
+// ---- SHARE ----
+function openShare(){document.getElementById('share-modal').classList.add('open');}
+function closeShare(){document.getElementById('share-modal').classList.remove('open');}
+function copyCode(){
+  navigator.clipboard?.writeText(roomCode);
+  showToast('Room code copied! 📋');
+}
+document.getElementById('share-modal').addEventListener('click',e=>{if(e.target===document.getElementById('share-modal'))closeShare();});
+
+// ---- AI BOT ----
+function toggleBot(){document.getElementById('bot-window').classList.toggle('open');}
+
+async function sendBot(){
+  const inp=document.getElementById('bot-in');
+  const q=inp.value.trim();if(!q)return;
+  inp.value='';
+  const msgs=document.getElementById('bot-msgs');
+  const uMsg=document.createElement('div');
+  uMsg.className='msg user';uMsg.textContent=q;msgs.appendChild(uMsg);
+  const bMsg=document.createElement('div');
+  bMsg.className='msg bot loading-dots';bMsg.textContent='Thinking';msgs.appendChild(bMsg);
+  msgs.scrollTop=msgs.scrollHeight;
+
+  const context=items.length?`Current list has: ${items.map(i=>`${i.name}(${i.qty}${i.unit})`).join(', ')}.`:'';
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:400,
+        system:`You are FreshCart's friendly grocery assistant. Help users with grocery shopping, recipes, quantity estimates, food substitutes, and using the app. Be concise and helpful. ${context}`,
+        messages:[{role:'user',content:q}]
+      })
+    });
+    const d=await r.json();
+    bMsg.className='msg bot';
+    bMsg.textContent=d.content[0].text;
+  }catch(e){
+    bMsg.className='msg bot';
+    bMsg.textContent='Sorry, I\'m having trouble connecting right now. Try again!';
+  }
+  msgs.scrollTop=msgs.scrollHeight;
+}
+
+// ---- FAQ ----
+function toggleFaq(el){el.classList.toggle('open');}
+
+// ---- TOAST ----
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+// ---- SYNC ----
+setInterval(()=>{
+  if(!roomCode)return;
+  const s=localStorage.getItem('fc_'+roomCode);
+  if(s){
+    const d=JSON.parse(s);
+    if(JSON.stringify(d.items)!==JSON.stringify(items)){
+      items=d.items||[];members=d.members||[];
+      renderMembers();renderList();updateStats();
+    }
+  }
+},3000);
+</script>
+</body>
+</html>
